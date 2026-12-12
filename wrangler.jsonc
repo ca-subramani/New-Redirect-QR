@@ -1,0 +1,7 @@
+{
+  "name": "new-redirect-qr",
+  "compatibility_date": "2026-12-12",
+  "assets": {
+    "directory": "."
+  }
+}
