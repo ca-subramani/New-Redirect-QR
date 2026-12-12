@@ -303,4 +303,60 @@
     <svg class="ornament bottom" viewBox="0 0 300 44" aria-hidden="true">
       <g stroke="#e6b94a" stroke-width="1.6" stroke-linecap="round"><path d="M22 22H112"/><path d="M188 22H278"/></g>
       <circle cx="120" cy="22" r="3.2" fill="url(#gold)"/><circle cx="180" cy="22" r="3.2" fill="url(#gold)"/>
-      <g transform="translate(150 28)" fill="url(
+      <g transform="translate(150 28)" fill="url(#gold)">
+        <path d="M0 -22C10 -12 10 2 0 10C-10 2 -10 -12 0 -22Z"/>
+        <path d="M-4 8C-14 4 -22 -6 -22 -14C-12 -12 -6 -4 -4 8Z" opacity=".92"/>
+        <path d="M4 8C14 4 22 -6 22 -14C12 -12 6 -4 4 8Z" opacity=".92"/>
+        <path d="M-6 10C-18 12 -28 6 -32 -2C-20 -4 -10 0 -6 10Z" opacity=".8"/>
+        <path d="M6 10C18 12 28 6 32 -2C20 -4 10 0 6 10Z" opacity=".8"/>
+      </g>
+    </svg>
+  </main>
+
+  <script>
+    (function () {
+      // page is locked by CSS (fixed, no overscroll); block pinch-zoom gestures
+      document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+
+      // only ONE box is highlighted at a time
+      var groups = Array.prototype.slice.call(document.querySelectorAll('.group'));
+      function select(i) {
+        groups.forEach(function (g, n) { g.classList.toggle('selected', n === i); });
+        try { sessionStorage.setItem('selectedCard', String(i)); } catch (e) {}
+      }
+      groups.forEach(function (g, i) {
+        var a = g.querySelector('.cta');
+        a.addEventListener('pointerdown', function () { select(i); });
+        a.addEventListener('click', function () { select(i); });
+        a.addEventListener('focus', function () { select(i); });
+      });
+      function restore() {
+        var i = 0;
+        try { i = parseInt(sessionStorage.getItem('selectedCard'), 10) || 0; } catch (e) {}
+        select(Math.min(Math.max(i, 0), groups.length - 1));
+      }
+      restore();
+      window.addEventListener('pageshow', restore);
+
+      // floating hearts (soft, low opacity)
+      var box = document.getElementById('hearts');
+      if (!box || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var path = '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+      var count = window.innerWidth < 600 ? 12 : 20;
+      for (var i = 0; i < count; i++) {
+        var h = document.createElement('span');
+        var size = 14 + Math.random() * 26;
+        h.className = 'heart' + (i % 4 === 0 ? ' gold' : '');
+        h.innerHTML = path;
+        h.style.left = (Math.random() * 100) + '%';
+        h.style.width = h.style.height = size + 'px';
+        h.style.animationDuration = (12 + Math.random() * 14) + 's';
+        h.style.animationDelay = (-Math.random() * 26) + 's';
+        h.style.setProperty('--o', (0.08 + Math.random() * 0.12).toFixed(2));
+        h.style.setProperty('--sway', (16 + Math.random() * 40).toFixed(0) + 'px');
+        box.appendChild(h);
+      }
+    })();
+  </script>
+</body>
+</html>
