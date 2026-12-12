@@ -2,7 +2,7 @@
 <html lang="ta">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>இடங்கள் | Locations</title>
   <meta name="theme-color" content="#06231d">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📍%3C/text%3E%3C/svg%3E">
@@ -18,26 +18,32 @@
       --gold-deep: #b98a2c;
       --mint: #6fe0a8;
       --cream: #fff7e0;
-      --card: rgba(255, 255, 255, .06);
       --card-border: rgba(227, 192, 107, .55);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; min-height: 100%; }
 
+    /* page is locked: no scroll, no bounce, no pull-to-refresh, no zoom */
+    html { height: 100%; overflow: hidden; overscroll-behavior: none; }
     body {
-      min-height: 100vh;
+      position: fixed;
+      inset: 0;
+      margin: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      -webkit-user-select: none; user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
       display: grid;
       place-items: center;
-      padding: calc(env(safe-area-inset-top, 0px) + 28px) 20px calc(env(safe-area-inset-bottom, 0px) + 28px);
+      padding: calc(env(safe-area-inset-top, 0px) + 20px) 20px calc(env(safe-area-inset-bottom, 0px) + 20px);
       color: var(--cream);
       font-family: "Baloo Thambi 2", "Noto Sans Tamil", "Latha", system-ui, sans-serif;
       background:
         radial-gradient(900px 500px at 50% -10%, rgba(227, 192, 107, .18), transparent 60%),
         radial-gradient(700px 600px at 100% 100%, rgba(111, 224, 168, .12), transparent 60%),
         linear-gradient(160deg, var(--bg-1), var(--bg-2) 55%, var(--bg-3));
-      background-attachment: fixed;
-      -webkit-tap-highlight-color: transparent;
     }
 
     /* floating hearts */
@@ -60,24 +66,25 @@
     .wrap {
       position: relative; z-index: 1;
       width: min(100%, 480px);
-      display: flex; flex-direction: column; align-items: center; gap: 22px;
+      display: flex; flex-direction: column; align-items: center;
+      gap: clamp(10px, 2.4vh, 22px);
     }
 
-    .ornament { width: 220px; height: 34px; color: var(--gold); animation: arrive .8s cubic-bezier(.2,.8,.2,1) both; }
+    .ornament { width: 220px; height: 34px; flex: none; color: var(--gold); animation: arrive .8s cubic-bezier(.2,.8,.2,1) both; }
     .ornament.bottom { transform: scaleY(-1); animation-delay: .5s; }
 
-    .stack { width: 100%; display: flex; flex-direction: column; gap: 18px; }
+    .stack { width: 100%; display: flex; flex-direction: column; gap: clamp(12px, 2.2vh, 18px); }
 
     /* buttons */
     .cta {
       position: relative; overflow: hidden;
       display: flex; align-items: center; gap: 16px;
-      min-height: 96px;
-      padding: 14px 20px 14px 14px;
+      min-height: clamp(78px, 13vh, 96px);
+      padding: 12px 20px 12px 14px;
       border-radius: 30px;
       text-decoration: none;
       color: var(--cream);
-      font-size: 1.55rem; font-weight: 800; line-height: 1.2;
+      font-size: clamp(1.2rem, 3.6vh, 1.55rem); font-weight: 800; line-height: 1.2;
       background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
       border: 1.5px solid var(--card-border);
       box-shadow: 0 10px 30px -10px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12);
@@ -116,14 +123,14 @@
 
     .icon {
       flex: none; display: grid; place-items: center;
-      width: 66px; height: 66px; border-radius: 50%;
+      width: clamp(54px, 9vh, 66px); height: clamp(54px, 9vh, 66px); border-radius: 50%;
       background: radial-gradient(circle at 30% 25%, #f6dc92, var(--gold-deep));
       color: #0f5c4f;
       box-shadow: 0 6px 14px -4px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.6);
       transition: transform .25s ease;
     }
     .cta:hover .icon { transform: rotate(-8deg) scale(1.07); }
-    .icon svg { width: 32px; height: 32px; }
+    .icon svg { width: 50%; height: 50%; }
     .cta:first-child .icon svg { animation: beat 1.6s ease-in-out infinite; }
 
     .text { flex: 1; }
@@ -200,6 +207,30 @@
 
   <script>
     (function () {
+      // lock the page: block dragging / pull-to-refresh / scrolling gestures
+      document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+
+      // only ONE card is coloured at a time
+      var links = Array.prototype.slice.call(document.querySelectorAll('.cta'));
+      function select(i) {
+        links.forEach(function (a, n) { a.classList.toggle('selected', n === i); });
+        try { sessionStorage.setItem('selectedCard', String(i)); } catch (e) {}
+      }
+      links.forEach(function (a, i) {
+        a.addEventListener('pointerdown', function () { select(i); });
+        a.addEventListener('click', function () { select(i); });
+        a.addEventListener('focus', function () { select(i); });
+      });
+      function restore() {
+        var i = 0;
+        try { i = parseInt(sessionStorage.getItem('selectedCard'), 10) || 0; } catch (e) {}
+        select(Math.min(Math.max(i, 0), links.length - 1));
+      }
+      restore();
+      window.addEventListener('pageshow', restore);
+
+      // floating hearts
       var box = document.getElementById('hearts');
       if (!box || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var path = '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
@@ -217,32 +248,6 @@
         h.style.setProperty('--sway', (16 + Math.random() * 40).toFixed(0) + 'px');
         box.appendChild(h);
       }
-    })();
-  </script>
-
-  <script>
-    (function () {
-      var links = Array.prototype.slice.call(document.querySelectorAll('.cta'));
-
-      function select(i) {
-        links.forEach(function (a, n) { a.classList.toggle('selected', n === i); });
-        try { sessionStorage.setItem('selectedCard', String(i)); } catch (e) {}
-      }
-
-      links.forEach(function (a, i) {
-        a.addEventListener('pointerdown', function () { select(i); });
-        a.addEventListener('click', function () { select(i); });
-        a.addEventListener('focus', function () { select(i); });
-      });
-
-      // restore the last chosen card (e.g. after coming back from the map)
-      function restore() {
-        var i = 0;
-        try { i = parseInt(sessionStorage.getItem('selectedCard'), 10) || 0; } catch (e) {}
-        select(Math.min(Math.max(i, 0), links.length - 1));
-      }
-      restore();
-      window.addEventListener('pageshow', restore);
     })();
   </script>
 </body>
