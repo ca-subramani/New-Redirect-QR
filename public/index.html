@@ -320,7 +320,6 @@
 
       // ---- tap animation: plays only on a real tap/click (scrolling or dragging never fires a click) ----
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var busy = false;
       var layer = document.createElement('div');
       layer.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:50;overflow:hidden';
       document.body.appendChild(layer);
@@ -383,27 +382,43 @@
         if (go) go.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(9px)', offset: 0.45 }, { transform: 'translateX(0)' }], { duration: 520, easing: 'ease-in-out' });
       }
 
-      document.addEventListener('click', function (e) {
-        var a = e.target.closest ? e.target.closest('a.cta, a.call') : null;
-        if (!a || reduce || !a.animate) return;
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
-        var isCall = a.classList.contains('call');
-        if (!isCall) e.preventDefault();      // map links: let the animation play, then open
-        if (busy) return;
-        busy = true;
-        var g = a.closest('.group');
-        var x = e.clientX, y = e.clientY;
-        if (!x && !y) { var rr = a.getBoundingClientRect(); x = rr.left + rr.width / 2; y = rr.top + rr.height / 2; }
+      var lastAnim = 0, navPending = false;
+      function play(g, x, y) {
+        lastAnim = Date.now();
         animateCard(g, x, y);
         burst(x, y);
-        if (isCall) { setTimeout(function () { busy = false; }, 700); }   // call links dial immediately
-        else {
-          setTimeout(function () { window.location.href = a.href; }, 520);
-          // if the map opens in another app, this page stays alive: always unlock so the next tap animates again
-          setTimeout(function () { busy = false; }, 1400);
-        }
+      }
+
+      // animate the moment a finger touches a card, so it plays even if the touch turns into a scroll/drag
+      document.addEventListener('pointerdown', function (e) {
+        if (reduce || e.button > 0) return;
+        var g = e.target.closest ? e.target.closest('.group') : null;
+        if (!g || !g.animate) return;
+        if (Date.now() - (g._t || 0) < 350) return;      // don't stack on rapid multi-touch
+        g._t = Date.now();
+        play(g, e.clientX, e.clientY);
       });
-      function unlock() { busy = false; }
+
+      // map links: after the animation has had time to play, open the map
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest ? e.target.closest('a.cta') : null;
+        if (!a || reduce) return;                        // call links dial immediately (default behaviour)
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+        e.preventDefault();
+        if (navPending) return;
+        navPending = true;
+        var since = Date.now() - lastAnim;
+        if (since > 600) {                               // e.g. keyboard activation: no touch-down animation yet
+          var rr = a.getBoundingClientRect();
+          var x = e.clientX || rr.left + rr.width / 2, y = e.clientY || rr.top + rr.height / 2;
+          play(a.closest('.group'), x, y);
+          since = 0;
+        }
+        setTimeout(function () { window.location.href = a.href; }, Math.max(120, 520 - since));
+        // if the map opens in another app this page stays alive: always unlock for the next tap
+        setTimeout(function () { navPending = false; }, 1600);
+      });
+      function unlock() { navPending = false; }
       window.addEventListener('pageshow', unlock);
       window.addEventListener('focus', unlock);
       document.addEventListener('visibilitychange', function () { if (!document.hidden) unlock(); });
