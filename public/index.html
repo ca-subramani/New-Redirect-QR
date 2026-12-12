@@ -1,160 +1,248 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ta">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Open Map</title>
-  <meta name="description" content="Open the location in Google Maps.">
-  <meta name="theme-color" content="#0e2b26">
+  <title>இடங்கள் | Locations</title>
+  <meta name="theme-color" content="#06231d">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E📍%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #eef2ee;
-      --lines: #cbd8d1;
-      --ink: #12302a;
-      --btn: #0f5c4f;
-      --btn-hover: #0b4a3f;
-      --btn-text: #ffffff;
-      --chip: rgba(255, 255, 255, .16);
-      --ring: rgba(15, 92, 79, .35);
-      --shadow: 0 1px 2px rgba(10, 40, 34, .25), 0 12px 28px -8px rgba(10, 60, 50, .45);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0b1a17;
-        --lines: #1c3731;
-        --ink: #e6f2ee;
-        --btn: #63d6b8;
-        --btn-hover: #82e3ca;
-        --btn-text: #062520;
-        --chip: rgba(6, 37, 32, .14);
-        --ring: rgba(99, 214, 184, .45);
-        --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 14px 32px -8px rgba(0, 0, 0, .7);
-      }
+      --bg-1: #0a3a2f;
+      --bg-2: #06231d;
+      --bg-3: #031411;
+      --gold: #e3c06b;
+      --gold-deep: #b98a2c;
+      --mint: #6fe0a8;
+      --cream: #fff7e0;
+      --card: rgba(255, 255, 255, .06);
+      --card-border: rgba(227, 192, 107, .55);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; }
+    html, body { margin: 0; min-height: 100%; }
 
     body {
+      min-height: 100vh;
       display: grid;
       place-items: center;
-      padding: env(safe-area-inset-top, 0) 24px env(safe-area-inset-bottom, 0);
-      background-color: var(--bg);
-      /* topographic contour rings */
-      background-image:
-        repeating-radial-gradient(circle at 18% 22%, transparent 0 34px, var(--lines) 35px 36px),
-        repeating-radial-gradient(circle at 82% 78%, transparent 0 46px, var(--lines) 47px 48px);
-      color: var(--ink);
-      font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding: calc(env(safe-area-inset-top, 0px) + 28px) 20px calc(env(safe-area-inset-bottom, 0px) + 28px);
+      color: var(--cream);
+      font-family: "Baloo Thambi 2", "Noto Sans Tamil", "Latha", system-ui, sans-serif;
+      background:
+        radial-gradient(900px 500px at 50% -10%, rgba(227, 192, 107, .18), transparent 60%),
+        radial-gradient(700px 600px at 100% 100%, rgba(111, 224, 168, .12), transparent 60%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2) 55%, var(--bg-3));
+      background-attachment: fixed;
       -webkit-tap-highlight-color: transparent;
     }
 
-    .cta {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 20px;
-      min-height: 96px;
-      padding: 16px 52px 16px 16px;
-      border: 0;
-      border-radius: 999px;
-      background: var(--btn);
-      color: var(--btn-text);
-      font-family: inherit;
-      font-size: 2rem;
-      font-weight: 800;
-      line-height: 1;
-      letter-spacing: -.01em;
-      cursor: pointer;
-      box-shadow: var(--shadow);
-      transition: background-color .2s ease, transform .15s ease, box-shadow .2s ease;
-      animation: arrive .7s cubic-bezier(.2, .8, .2, 1) both;
+    /* floating hearts */
+    .hearts { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+    .heart {
+      position: absolute; bottom: -60px; opacity: 0; color: var(--mint);
+      animation: float-up linear infinite; will-change: transform, opacity;
     }
-    .cta:hover { background: var(--btn-hover); transform: translateY(-2px); }
-    .cta:active { transform: translateY(0) scale(.98); }
-    .cta:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+    .heart.gold { color: var(--gold); }
+    .heart svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+    @keyframes float-up {
+      0%   { transform: translate3d(0, 0, 0) rotate(-8deg); opacity: 0; }
+      10%  { opacity: var(--o, .2); }
+      50%  { transform: translate3d(var(--sway, 24px), -55vh, 0) rotate(8deg); }
+      90%  { opacity: var(--o, .2); }
+      100% { transform: translate3d(calc(var(--sway, 24px) * -1), -115vh, 0) rotate(-8deg); opacity: 0; }
+    }
 
-    .cta .icon {
-      display: grid;
-      place-items: center;
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: var(--chip);
+    /* layout */
+    .wrap {
+      position: relative; z-index: 1;
+      width: min(100%, 480px);
+      display: flex; flex-direction: column; align-items: center; gap: 22px;
+    }
+
+    .ornament { width: 220px; height: 34px; color: var(--gold); animation: arrive .8s cubic-bezier(.2,.8,.2,1) both; }
+    .ornament.bottom { transform: scaleY(-1); animation-delay: .5s; }
+
+    .stack { width: 100%; display: flex; flex-direction: column; gap: 18px; }
+
+    /* buttons */
+    .cta {
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; gap: 16px;
+      min-height: 96px;
+      padding: 14px 20px 14px 14px;
+      border-radius: 30px;
+      text-decoration: none;
+      color: var(--cream);
+      font-size: 1.55rem; font-weight: 800; line-height: 1.2;
+      background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+      border: 1.5px solid var(--card-border);
+      box-shadow: 0 10px 30px -10px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+      animation: arrive .7s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .cta:nth-child(1) { animation-delay: .15s; }
+    .cta:nth-child(2) { animation-delay: .27s; }
+    .cta:nth-child(3) { animation-delay: .39s; }
+
+    /* shimmer sweep */
+    .cta::before {
+      content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,.28), transparent);
+      transform: skewX(-20deg);
+      transition: left .7s ease;
+      pointer-events: none;
+    }
+    .cta:hover::before { left: 130%; }
+    .cta:hover { transform: translateY(-3px); border-color: var(--gold); }
+    .cta:active { transform: scale(.98); }
+    .cta:focus-visible { outline: 3px solid var(--mint); outline-offset: 4px; }
+
+    /* only ONE card is coloured at a time: the selected one */
+    .cta.selected {
+      color: #2b1c00;
+      background: linear-gradient(135deg, #f6dc92, var(--gold) 45%, var(--gold-deep));
+      border-color: #f9e9b4;
+      box-shadow: 0 14px 34px -10px rgba(227,192,107,.55), inset 0 1px 0 rgba(255,255,255,.55);
+    }
+    .cta.selected .icon {
+      background: radial-gradient(circle at 30% 25%, #0f5c4f, #06231d);
+      color: var(--gold);
+    }
+
+    .icon {
+      flex: none; display: grid; place-items: center;
+      width: 66px; height: 66px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #f6dc92, var(--gold-deep));
+      color: #0f5c4f;
+      box-shadow: 0 6px 14px -4px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.6);
       transition: transform .25s ease;
     }
-    .cta:hover .icon { transform: rotate(-8deg) scale(1.06); }
-    .cta svg { width: 34px; height: 34px; }
+    .cta:hover .icon { transform: rotate(-8deg) scale(1.07); }
+    .icon svg { width: 32px; height: 32px; }
+    .cta:first-child .icon svg { animation: beat 1.6s ease-in-out infinite; }
 
-    /* soft ripple ring behind the button, plays once on load */
-    .cta::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      border: 2px solid var(--ring);
-      opacity: 0;
-      pointer-events: none;
-      animation: ping 1.4s ease-out .6s 2;
+    .text { flex: 1; }
+
+    .arrow {
+      flex: none; width: 28px; height: 28px; opacity: .85;
+      transition: transform .2s ease;
     }
-
-    .cta[aria-busy="true"] { pointer-events: none; }
-    .cta[aria-busy="true"] .icon svg { animation: bob .6s ease-in-out infinite alternate; }
+    .cta:hover .arrow { transform: translateX(5px); }
 
     @keyframes arrive {
-      from { opacity: 0; transform: translateY(14px) scale(.96); }
+      from { opacity: 0; transform: translateY(16px) scale(.97); }
       to   { opacity: 1; transform: none; }
     }
-    @keyframes ping {
-      0%   { opacity: .9; transform: scale(1); }
-      100% { opacity: 0;  transform: scale(1.35); }
-    }
-    @keyframes bob {
-      to { transform: translateY(-3px); }
-    }
-
-    @media (max-width: 420px) {
-      .cta { width: 100%; justify-content: center; }
+    @keyframes beat {
+      0%, 60%, 100% { transform: scale(1); }
+      20% { transform: scale(1.2); }
+      40% { transform: scale(1.06); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .cta, .cta::after, .cta .icon, .cta[aria-busy="true"] .icon svg { animation: none; transition: none; }
+      .hearts { display: none; }
+      .cta, .ornament, .icon, .icon svg, .arrow { animation: none !important; transition: none !important; }
+      .cta::before { display: none; }
     }
   </style>
 </head>
 <body>
-  <main>
-    <button class="cta" id="openMap" type="button">
-      <span class="icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/>
-          <circle cx="12" cy="9" r="2.5"/>
-        </svg>
-      </span>
-      <span class="label">Open Map</span>
-    </button>
+  <div class="hearts" id="hearts" aria-hidden="true"></div>
+
+  <main class="wrap">
+    <svg class="ornament" viewBox="0 0 220 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+      <path d="M6 17h82M132 17h82"/>
+      <path d="M88 17c6-9 14-9 22 0 8-9 16-9 22 0" opacity=".7"/>
+      <path d="M110 27s-9-6-9-12a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 12-9 12z" fill="currentColor" stroke="none" transform="translate(0,-9)"/>
+    </svg>
+
+    <nav class="stack">
+
+      <!-- திருமண இடம் : Marriage location -->
+      <a class="cta selected" href="https://maps.app.goo.gl/4y8W14jmm1ohNYZP9" rel="noopener">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </span>
+        <span class="text">திருமண இடம்</span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </a>
+
+      <!-- சத்தியமங்கலம் வரவேற்பு இடம் : Sathiyamangalam reception -->
+      <a class="cta" href="https://maps.app.goo.gl/GKVmrRyFgKa3UqGf9" rel="noopener">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        </span>
+        <span class="text">சத்தியமங்கலம் வரவேற்பு இடம்</span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </a>
+
+      <!-- தாரமங்கலம் வரவேற்பு இடம் : Tharamangalam reception -->
+      <a class="cta" href="https://maps.app.goo.gl/jZPEgAgafW5fpTqW7" rel="noopener">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        </span>
+        <span class="text">தாரமங்கலம் வரவேற்பு இடம்</span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </a>
+
+    </nav>
+
+    <svg class="ornament bottom" viewBox="0 0 220 34" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+      <path d="M6 17h82M132 17h82"/>
+      <path d="M88 17c6-9 14-9 22 0 8-9 16-9 22 0" opacity=".7"/>
+      <path d="M110 27s-9-6-9-12a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 12-9 12z" fill="currentColor" stroke="none" transform="translate(0,-9)"/>
+    </svg>
   </main>
 
   <script>
     (function () {
-      var MAP_URL = 'https://maps.app.goo.gl/ckyboLvM7G31YhpF7';
-      var btn = document.getElementById('openMap');
-      var label = btn.querySelector('.label');
+      var box = document.getElementById('hearts');
+      if (!box || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var path = '<svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+      var count = window.innerWidth < 600 ? 14 : 22;
+      for (var i = 0; i < count; i++) {
+        var h = document.createElement('span');
+        var size = 14 + Math.random() * 30;
+        h.className = 'heart' + (i % 5 === 0 ? ' gold' : '');
+        h.innerHTML = path;
+        h.style.left = (Math.random() * 100) + '%';
+        h.style.width = h.style.height = size + 'px';
+        h.style.animationDuration = (12 + Math.random() * 14) + 's';
+        h.style.animationDelay = (-Math.random() * 26) + 's';
+        h.style.setProperty('--o', (0.1 + Math.random() * 0.14).toFixed(2));
+        h.style.setProperty('--sway', (16 + Math.random() * 40).toFixed(0) + 'px');
+        box.appendChild(h);
+      }
+    })();
+  </script>
 
-      btn.addEventListener('click', function () {
-        btn.setAttribute('aria-busy', 'true');
-        label.textContent = 'Opening…';
-        setTimeout(function () { window.location.href = MAP_URL; }, 250);
+  <script>
+    (function () {
+      var links = Array.prototype.slice.call(document.querySelectorAll('.cta'));
+
+      function select(i) {
+        links.forEach(function (a, n) { a.classList.toggle('selected', n === i); });
+        try { sessionStorage.setItem('selectedCard', String(i)); } catch (e) {}
+      }
+
+      links.forEach(function (a, i) {
+        a.addEventListener('pointerdown', function () { select(i); });
+        a.addEventListener('click', function () { select(i); });
+        a.addEventListener('focus', function () { select(i); });
       });
 
-      // Restore the button if the visitor comes back via the browser's back button
-      window.addEventListener('pageshow', function () {
-        btn.removeAttribute('aria-busy');
-        label.textContent = 'Open Map';
-      });
+      // restore the last chosen card (e.g. after coming back from the map)
+      function restore() {
+        var i = 0;
+        try { i = parseInt(sessionStorage.getItem('selectedCard'), 10) || 0; } catch (e) {}
+        select(Math.min(Math.max(i, 0), links.length - 1));
+      }
+      restore();
+      window.addEventListener('pageshow', restore);
     })();
   </script>
 </body>
